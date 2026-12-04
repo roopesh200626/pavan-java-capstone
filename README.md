@@ -1,5 +1,9 @@
 # Intelligent Food Rescue, Resource Optimization & Sustainable Redistribution Platform
 
+🌐 **Live Website:** **[https://pavan-java-capstone.onrender.com](https://pavan-java-capstone.onrender.com)**  
+📘 **Live Swagger API Docs:** **[https://pavan-java-capstone.onrender.com/swagger-ui.html](https://pavan-java-capstone.onrender.com/swagger-ui.html)**  
+*(Note: Hosted on Render free tier — first request after 15 minutes of inactivity may take ~30–50 seconds to wake up.)*
+
 A full-stack, enterprise-grade humanitarian logistics and food waste mitigation platform. Built with **Java 21**, **Spring Boot 3**, **MySQL**, **Spring Data JPA**, **Spring Security & JWT**, and **React (Vite + Tailwind CSS)**.
 
 Designed for university capstone demonstrations, technical evaluations, research presentations, and real-world deployment.
