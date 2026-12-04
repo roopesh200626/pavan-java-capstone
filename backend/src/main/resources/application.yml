@@ -1,11 +1,15 @@
 server:
-  port: 8085
+  port: ${PORT:8085}
   servlet:
     context-path: /
 
 spring:
   application:
     name: food-rescue-platform
+
+  web:
+    resources:
+      static-locations: classpath:/META-INF/resources/,classpath:/resources/,classpath:/static/,classpath:/public/,file:./public/
 
   datasource:
     # Uses persistent file H2 database by default (MySQL-compatible mode)

@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: pavan-java-capstone
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/common/public/impact
+    envVars:
+      - key: PORT
+        value: "8085"
+      - key: SPRING_DATASOURCE_URL
+        value: jdbc:h2:file:./data/foodrescuedb;DB_CLOSE_DELAY=-1;MODE=MySQL
+      - key: SPRING_DATASOURCE_DRIVER
+        value: org.h2.Driver
+      - key: SPRING_DATASOURCE_USERNAME
+        value: sa
+      - key: SPRING_DATASOURCE_PASSWORD
+        value: ""
+      - key: SPRING_JPA_DIALECT
+        value: org.hibernate.dialect.H2Dialect

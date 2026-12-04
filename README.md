@@ -82,6 +82,11 @@ cd docker
 docker-compose up --build
 ```
 
+#### Option C: Deploy as a Live Public Website (1-Click Render Blueprint)
+This repository includes a root `Dockerfile` and `render.yaml` configured to build the React frontend and Java Spring Boot backend into a single live web service:
+1. Click **[Deploy to Render](https://render.com/deploy?repo=https://github.com/roopesh200626/pavan-java-capstone)** (or open Render Dashboard → **New +** → **Blueprint** and connect `https://github.com/roopesh200626/pavan-java-capstone`).
+2. Render automatically reads `render.yaml`, builds the Docker image, and publishes your live HTTPS website URL (e.g. `https://pavan-java-capstone.onrender.com`).
+
 ---
 
 ## 🧪 Automated Testing

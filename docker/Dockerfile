@@ -17,9 +17,11 @@ RUN npm run build
 # Production Runtime
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
+RUN mkdir -p /app/data /app/public
 VOLUME /tmp
 COPY --from=backend-build /app/target/food-rescue-platform-*.jar app.jar
 COPY --from=frontend-build /app/dist ./public
 
-EXPOSE 8080
+ENV PORT=8085
+EXPOSE 8085
 ENTRYPOINT ["java", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
