@@ -293,8 +293,10 @@ export default function NgoDashboard() {
         {availableDonations.length === 0 ? (
           <p className="text-xs text-slate-500">No unallocated donations available right now.</p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {availableDonations.slice(0, 9).map((d) => (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 max-h-[500px] overflow-y-auto pr-1">
+            {[...availableDonations]
+              .sort((a, b) => new Date(b.updatedAt || b.createdAt || 0) - new Date(a.updatedAt || a.createdAt || 0))
+              .map((d) => (
               <div key={d.id} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-2 text-xs">
                 <div className="flex items-start justify-between gap-2">
                   <h4 className="font-bold text-sm text-slate-900 dark:text-white">{d.title}</h4>
