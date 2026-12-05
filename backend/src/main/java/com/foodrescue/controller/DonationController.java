@@ -48,6 +48,15 @@ public class DonationController {
         return ResponseEntity.ok(donationService.getDonationById(id));
     }
 
+    @PutMapping("/{id}")
+    @Operation(summary = "Update an existing food donation")
+    public ResponseEntity<FoodDonation> updateDonation(
+            @PathVariable Long id,
+            @AuthenticationPrincipal User user,
+            @Valid @RequestBody DonationAndRequestDtos.CreateDonationRequest request) {
+        return ResponseEntity.ok(donationService.updateDonation(id, user, request));
+    }
+
     @PostMapping("/{id}/cancel")
     @Operation(summary = "Cancel a donation")
     public ResponseEntity<FoodDonation> cancelDonation(@PathVariable Long id, @AuthenticationPrincipal User user) {

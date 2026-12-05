@@ -20,6 +20,7 @@ export default function NgoDashboard() {
   const { user, token } = useAuth();
   const [requests, setRequests] = useState([]);
   const [allocations, setAllocations] = useState([]);
+  const [availableDonations, setAvailableDonations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showReqModal, setShowReqModal] = useState(false);
   const [verifyDeliveryId, setVerifyDeliveryId] = useState(null);
@@ -45,12 +46,14 @@ export default function NgoDashboard() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [reqRes, allocRes] = await Promise.all([
+      const [reqRes, allocRes, availRes] = await Promise.all([
         api.getMyRequests(token),
-        api.getMyAllocations(token)
+        api.getMyAllocations(token),
+        api.getAvailableDonations(token)
       ]);
       setRequests(reqRes || []);
       setAllocations(allocRes || []);
+      setAvailableDonations(availRes || []);
     } catch (e) {
       console.error(e);
     } finally {
@@ -203,7 +206,7 @@ export default function NgoDashboard() {
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-400 space-y-1">
-                  <div><strong>Donor:</strong> {a.donation?.donor?.organizationName || a.donation?.donor?.fullName}</div>
+                  <div><strong>Donor:</strong> {a.donation?.donor?.organizationName || a.donation?.donor?.fullName} ({a.donation?.donor?.phoneNumber || 'Contact available'})</div>
                   <div><strong>Allocated Share:</strong> {a.allocatedQuantityKg}kg (~{a.allocatedMealCount} meals)</div>
                   <div><strong>Pickup Origin:</strong> {a.donation?.pickupAddress}</div>
                   <div className="text-[11px] text-emerald-600">{a.matchExplanation}</div>
@@ -225,6 +228,23 @@ export default function NgoDashboard() {
                         Accept Allocation
                       </button>
                     </>
+                  )}
+                  {a.status === 'ACCEPTED' && (
+                    <button
+                      onClick={async () => {
+                        try {
+                          await api.assignVolunteer(token, a.id, null);
+                          alert('Nearest volunteer assigned successfully!');
+                          fetchData();
+                        } catch (err) {
+                          alert(err.message || 'Unable to assign volunteer');
+                        }
+                      }}
+                      className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center space-x-1"
+                    >
+                      <Truck className="w-3.5 h-3.5" />
+                      <span>Assign Nearest Volunteer</span>
+                    </button>
                   )}
                   {a.status === 'VOLUNTEER_ASSIGNED' && (
                     <span className="text-[11px] font-medium text-indigo-500">
@@ -248,6 +268,60 @@ export default function NgoDashboard() {
                     </button>
                   )}
                 </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {/* Available Nearby Donations (Live Donor Feed) */}
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-sm space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+              Available Nearby Food Donations (Live Donor Updates)
+            </h2>
+            <p className="text-xs text-slate-500">
+              Automatically reflects every donation created or updated by donors in real time.
+            </p>
+          </div>
+          <span className="text-xs text-emerald-600 font-semibold">
+            {availableDonations.length} available
+          </span>
+        </div>
+
+        {availableDonations.length === 0 ? (
+          <p className="text-xs text-slate-500">No unallocated donations available right now.</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {availableDonations.slice(0, 9).map((d) => (
+              <div key={d.id} className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/60 space-y-2 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <h4 className="font-bold text-sm text-slate-900 dark:text-white">{d.title}</h4>
+                  <span className="px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold text-[10px]">
+                    {d.remainingQuantityKg}kg
+                  </span>
+                </div>
+                <div className="text-slate-600 dark:text-slate-400 space-y-0.5">
+                  <div><strong>Donor:</strong> {d.donor?.organizationName || d.donor?.fullName}</div>
+                  <div><strong>Phone:</strong> {d.donor?.phoneNumber || 'N/A'}</div>
+                  <div><strong>Pickup:</strong> {d.pickupAddress}</div>
+                  <div><strong>Details:</strong> {d.storageRequirement} &bull; ~{d.remainingMealCount} meals</div>
+                </div>
+                <button
+                  onClick={async () => {
+                    try {
+                      await api.executeAllocation(token, d.id);
+                      alert('AI Allocation executed for matching open NGO requirements!');
+                      fetchData();
+                    } catch (err) {
+                      alert(err.message || 'Could not allocate (post an open requirement first)');
+                    }
+                  }}
+                  className="w-full mt-2 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-semibold"
+                >
+                  Trigger AI Match & Allocate
+                </button>
               </div>
             ))}
           </div>

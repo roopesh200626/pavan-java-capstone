@@ -111,6 +111,49 @@ public class FoodDonationService {
     }
 
     @Transactional
+    public FoodDonation updateDonation(Long id, User donor, DonationAndRequestDtos.CreateDonationRequest request) {
+        FoodDonation donation = getDonationById(id);
+        if (!donation.getDonor().getId().equals(donor.getId()) && !donor.getRole().name().equals("ROLE_ADMIN")) {
+            throw new IllegalArgumentException("Unauthorized to update this donation");
+        }
+        if (donation.getStatus() != DonationStatus.AVAILABLE && donation.getStatus() != DonationStatus.MATCHED) {
+            throw new IllegalStateException("Only AVAILABLE or MATCHED donations can be edited");
+        }
+        if (request.getSafeConsumptionDeadline().isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Safe consumption deadline must be in the future");
+        }
+
+        double allocatedAlready = Math.max(0.0, donation.getTotalQuantityKg() - donation.getRemainingQuantityKg());
+        int allocatedMealsAlready = Math.max(0, donation.getEstimatedMealCount() - donation.getRemainingMealCount());
+
+        donation.setTitle(request.getTitle());
+        if (request.getDescription() != null) donation.setDescription(request.getDescription());
+        donation.setCategory(request.getCategory());
+        donation.setTotalQuantityKg(request.getTotalQuantityKg());
+        donation.setRemainingQuantityKg(Math.max(0.0, request.getTotalQuantityKg() - allocatedAlready));
+        donation.setEstimatedMealCount(request.getEstimatedMealCount());
+        donation.setRemainingMealCount(Math.max(0, request.getEstimatedMealCount() - allocatedMealsAlready));
+        donation.setIsVegetarian(request.getIsVegetarian());
+        if (request.getAllergenInfo() != null) donation.setAllergenInfo(request.getAllergenInfo());
+        if (request.getStorageRequirement() != null) donation.setStorageRequirement(request.getStorageRequirement());
+        donation.setPickupAddress(request.getPickupAddress());
+        if (request.getPickupLatitude() != null) donation.setPickupLatitude(request.getPickupLatitude());
+        if (request.getPickupLongitude() != null) donation.setPickupLongitude(request.getPickupLongitude());
+        donation.setSafeConsumptionDeadline(request.getSafeConsumptionDeadline());
+
+        donation = donationRepository.save(donation);
+
+        activityLogRepository.save(ActivityLog.builder()
+                .actorEmail(donor.getEmail())
+                .actorRole(donor.getRole().name())
+                .action("UPDATE_DONATION")
+                .details("Updated donation id=" + donation.getId() + " (" + donation.getTotalQuantityKg() + "kg)")
+                .build());
+
+        return donation;
+    }
+
+    @Transactional
     public FoodDonation cancelDonation(Long id, User donor) {
         FoodDonation donation = getDonationById(id);
         if (!donation.getDonor().getId().equals(donor.getId()) && !donor.getRole().name().equals("ROLE_ADMIN")) {

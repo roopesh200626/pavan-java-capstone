@@ -66,6 +66,23 @@ export const api = {
     return res.json();
   },
 
+  updateDonation: async (token, id, donationData) => {
+    const res = await fetch(`${API_BASE}/donations/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(donationData)
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      const msg = err.message || (err.validationErrors ? Object.values(err.validationErrors).join(', ') : 'Failed to update donation');
+      throw new Error(msg);
+    }
+    return res.json();
+  },
+
   getMyDonations: async (token) => {
     const res = await fetch(`${API_BASE}/donations/my-donations`, {
       headers: { 'Authorization': `Bearer ${token}` }
