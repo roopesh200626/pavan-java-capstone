@@ -35,6 +35,12 @@ public class DeliveryController {
         return ResponseEntity.ok(deliveryService.getAssignmentsForVolunteer(user));
     }
 
+    @GetMapping("/by-allocation/{allocationId}")
+    @Operation(summary = "Get delivery assignment for a given allocation ID")
+    public ResponseEntity<DeliveryAssignment> getDeliveryByAllocationId(@PathVariable Long allocationId) {
+        return ResponseEntity.ok(deliveryService.getDeliveryByAllocationId(allocationId));
+    }
+
     @GetMapping("/{id}")
     @Operation(summary = "Get delivery assignment details by ID")
     public ResponseEntity<DeliveryAssignment> getDeliveryById(@PathVariable Long id) {

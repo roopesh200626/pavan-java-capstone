@@ -167,6 +167,14 @@ export const api = {
     return res.json();
   },
 
+  getDeliveryByAllocation: async (token, allocationId) => {
+    const res = await fetch(`${API_BASE}/deliveries/by-allocation/${allocationId}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    if (!res.ok) throw new Error('Delivery not found for this allocation');
+    return res.json();
+  },
+
   updateDeliveryStatus: async (token, deliveryId, status, otp, notes) => {
     const res = await fetch(`${API_BASE}/deliveries/${deliveryId}/status`, {
       method: 'PATCH',

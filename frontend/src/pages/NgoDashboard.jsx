@@ -226,9 +226,21 @@ export default function NgoDashboard() {
                       </button>
                     </>
                   )}
+                  {a.status === 'VOLUNTEER_ASSIGNED' && (
+                    <span className="text-[11px] font-medium text-indigo-500">
+                      Volunteer dispatched — awaiting pickup & transit
+                    </span>
+                  )}
                   {a.status === 'IN_TRANSIT' && (
                     <button
-                      onClick={() => setVerifyDeliveryId(a.id)}
+                      onClick={async () => {
+                        try {
+                          const delivery = await api.getDeliveryByAllocation(token, a.id);
+                          setVerifyDeliveryId(delivery.id);
+                        } catch (err) {
+                          alert(err.message || 'Unable to load delivery info');
+                        }
+                      }}
                       className="px-4 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold flex items-center space-x-1"
                     >
                       <Key className="w-3.5 h-3.5" />

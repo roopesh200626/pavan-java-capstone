@@ -122,7 +122,19 @@ public class DeliveryService {
     }
 
     public List<DeliveryAssignment> getAssignmentsForVolunteer(User volunteer) {
-        return deliveryRepository.findByVolunteer(volunteer);
+        List<DeliveryAssignment> mine = deliveryRepository.findByVolunteer(volunteer);
+        List<DeliveryAssignment> openDispatches = deliveryRepository.findByStatus(DeliveryStatus.ASSIGNED);
+        Map<Long, DeliveryAssignment> merged = new LinkedHashMap<>();
+        for (DeliveryAssignment d : mine) merged.put(d.getId(), d);
+        for (DeliveryAssignment d : openDispatches) merged.putIfAbsent(d.getId(), d);
+        return new ArrayList<>(merged.values());
+    }
+
+    public DeliveryAssignment getDeliveryByAllocationId(Long allocationId) {
+        FoodAllocation allocation = allocationRepository.findById(allocationId)
+                .orElseThrow(() -> new IllegalArgumentException("Allocation not found: " + allocationId));
+        return deliveryRepository.findByAllocation(allocation)
+                .orElseThrow(() -> new IllegalArgumentException("Delivery not assigned yet for allocation: " + allocationId));
     }
 
     public List<DeliveryAssignment> getAllDeliveries() {
@@ -139,6 +151,9 @@ public class DeliveryService {
         DeliveryAssignment delivery = getDeliveryById(deliveryId);
 
         if ("ACCEPTED_BY_VOLUNTEER".equalsIgnoreCase(newStatus)) {
+            if (actor != null) {
+                delivery.setVolunteer(actor);
+            }
             delivery.setStatus(DeliveryStatus.ACCEPTED_BY_VOLUNTEER);
         } else if ("FOOD_PICKED_UP".equalsIgnoreCase(newStatus)) {
             // Validate pickup OTP if provided or volunteer confirmation
@@ -150,7 +165,9 @@ public class DeliveryService {
             delivery.getAllocation().getDonation().setStatus(DonationStatus.PICKED_UP);
         } else if ("IN_TRANSIT".equalsIgnoreCase(newStatus)) {
             delivery.setStatus(DeliveryStatus.IN_TRANSIT);
+            delivery.getAllocation().setStatus(AllocationStatus.IN_TRANSIT);
             delivery.getAllocation().getDonation().setStatus(DonationStatus.IN_TRANSIT);
+            allocationRepository.save(delivery.getAllocation());
         } else if ("DELIVERED".equalsIgnoreCase(newStatus) || "VERIFIED".equalsIgnoreCase(newStatus)) {
             // NGO Receipt verification via delivery OTP
             if (otp != null && !otp.trim().isEmpty() && !otp.trim().equals(delivery.getDeliveryOtp())) {
@@ -160,6 +177,7 @@ public class DeliveryService {
             delivery.setDeliveredAt(LocalDateTime.now());
             delivery.getAllocation().setStatus(AllocationStatus.COMPLETED);
             delivery.getAllocation().getDonation().setStatus(DonationStatus.DELIVERED);
+            allocationRepository.save(delivery.getAllocation());
 
             // Generate Downloadable Donation & Rescue Certificate
             createRescueCertificates(delivery);

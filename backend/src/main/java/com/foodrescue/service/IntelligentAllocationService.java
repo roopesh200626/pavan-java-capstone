@@ -35,6 +35,7 @@ public class IntelligentAllocationService {
     private final ActivityLogRepository activityLogRepository;
     private final IntelligentNgoMatcher intelligentNgoMatcher;
     private final GreedyFoodAllocator greedyFoodAllocator;
+    private final DeliveryService deliveryService;
     private final SimpMessagingTemplate messagingTemplate;
 
     /**
@@ -168,6 +169,7 @@ public class IntelligentAllocationService {
 
         if (accept) {
             allocation.setStatus(AllocationStatus.ACCEPTED);
+            allocation = allocationRepository.save(allocation);
             notificationRepository.save(Notification.builder()
                     .user(allocation.getDonation().getDonor())
                     .title("Allocation Accepted by " + ngo.getOrganizationName())
@@ -175,6 +177,12 @@ public class IntelligentAllocationService {
                     .notificationType("ALLOCATION_ACCEPTED")
                     .referenceId(allocation.getId())
                     .build());
+            try {
+                deliveryService.assignVolunteer(allocation.getId(), null);
+                return allocationRepository.findById(allocation.getId()).orElse(allocation);
+            } catch (IllegalStateException ignored) {
+                return allocation;
+            }
         } else {
             allocation.setStatus(AllocationStatus.REJECTED);
             allocation.setRejectionReason(rejectionReason);
